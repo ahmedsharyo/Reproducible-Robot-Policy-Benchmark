@@ -10,10 +10,19 @@ def _windows(episodes):
 
 def train_bc(train_episodes, val_episodes, config, seed, device):
     random.seed(seed); np.random.seed(seed); torch.manual_seed(seed)
-    if device.startswith("mps") and torch.backends.mps.is_available(): dev=torch.device("mps")
-    elif device=="auto" and torch.backends.mps.is_available(): dev=torch.device("mps")
-    elif device.startswith("cuda") and not torch.cuda.is_available(): dev=torch.device("cpu")
-    else: dev=torch.device("cpu" if device=="auto" else device)
+    if device == "auto":
+        if torch.cuda.is_available():
+            dev = torch.device("cuda")
+        elif torch.backends.mps.is_available():
+            dev = torch.device("mps")
+        else:
+            dev = torch.device("cpu")
+    elif device.startswith("cuda") and not torch.cuda.is_available():
+        dev = torch.device("cpu")
+    elif device.startswith("mps") and not torch.backends.mps.is_available():
+        dev = torch.device("cpu")
+    else:
+        dev = torch.device(device)
     tx,ty=_windows(train_episodes); vx,vy=_windows(val_episodes or train_episodes)
     om,os=tx.mean(0),tx.std(0); am,ast=ty.mean(0),ty.std(0); os=np.maximum(os,1e-6); ast=np.maximum(ast,1e-6)
     def norm(x,m,s): return torch.tensor((x-m)/s,dtype=torch.float32)

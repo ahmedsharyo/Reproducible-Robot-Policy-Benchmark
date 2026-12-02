@@ -1,0 +1,25 @@
+# Optional larger run for a CUDA-capable machine.
+# If CUDA is unavailable, training falls back to CPU; override with --device.
+run_id: gpu-enhanced
+output_dir: results
+environment:
+  backend: numpy
+  max_steps: 60
+  action_scale: 0.05
+  goal_radius: 0.06
+data:
+  episodes: 2000
+  seed: 20261202
+  train_fraction: 0.7
+  validation_fraction: 0.15
+training:
+  device: cuda
+  training_seeds: [11, 23, 37, 51, 67]
+  epochs: 100
+  batch_size: 512
+  learning_rate: 0.001
+  hidden_sizes: [256, 256, 128]
+evaluation:
+  episodes: 200
+  seed_start: 19001
+  max_steps: 60

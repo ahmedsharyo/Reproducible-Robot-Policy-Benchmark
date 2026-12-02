@@ -21,6 +21,10 @@ robot-benchmark run --config configs/experiments/smoke.yaml
 
 For simulator-free smoke use, omit `mujoco` and set `environment.backend: numpy` in the config. Outputs are written under `results/<run_id>/` (dataset, checkpoint, metrics, and metadata). To force CPU, pass `--device cpu`.
 
+## Optional GPU profile
+
+For a larger CUDA-capable run, use `robot-benchmark run --config configs/experiments/gpu.yaml`. This profile trains five seeds on 2,000 demonstrations with larger networks and batches, then evaluates each seed on 200 episodes. It requests CUDA and falls back to CPU if CUDA is unavailable; select a backend explicitly with `--device cuda`, `--device mps`, or `--device cpu`. PyTorch must be installed with support for that backend. Timings from different backends and hardware are not directly comparable.
+
 ## Pipeline
 
 The deterministic expert moves a point end effector toward a sampled goal with bounded Cartesian deltas. Demonstrations are saved as compressed NPZ with schema/version metadata and a SHA-256 sidecar. Episodes are split before training windows/examples are formed; normalization is fit only on training episodes. Training seeds and evaluation seeds are distinct and persisted. The CLI runs generation, train/validation, checkpointing, and paired held-out closed-loop evaluation end to end.
